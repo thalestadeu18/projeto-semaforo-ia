@@ -1,60 +1,95 @@
-# 🚦 Semáforo Inteligente com Visão Computacional (OpenCV Puro + Arduino)
+# Semáforo Inteligente com Visão Computacional e Arduino
 
-Este projeto implementa um sistema de semáforo inteligente urbano baseado em engenharia de tráfego dinâmica. Utilizando visão computacional nativa para monitorar a presença de pedestres na calçada através de uma webcam, o sistema alterna o tempo de abertura e fechamento das vias de forma eficiente, otimizando o fluxo de veículos e garantindo a segurança na travessia.
+Projeto acadêmico que integra **Python, OpenCV, comunicação serial e Arduino** para simular um sistema de controle semafórico baseado na detecção de presença diante da câmera.
 
----
+## Sobre o projeto
 
-## 🧠 Lógica de Funcionamento (Máquina de Estados)
+O sistema utiliza uma webcam para realizar detecção por visão computacional e uma **máquina de estados** para controlar os ciclos do semáforo. Quando uma presença é detectada dentro das regras definidas, o Python envia comandos pela porta serial para o Arduino, que controla os LEDs do semáforo.
 
-O sistema opera alternando entre dois ciclos principais de tráfego, priorizando a fluidez dos veículos quando a via está vazia e compensando o fluxo após uma travessia:
+O projeto foi desenvolvido em etapas: pesquisa de modelos de visão computacional, testes isolados de reconhecimento, definição das regras de decisão e integração com o código do Arduino.
 
-* **Ciclo Curto (15 segundos de Cooldown):** O semáforo dos carros abre e garante um tempo mínimo obrigatório de 15 segundos para o trânsito fluir. 
-    * **Com Pedestre:** Se a IA detetar um pedestre, o sinal aguarda o fim do cooldown (15s) e fecha imediatamente por **10 segundos** para a travessia. Ao reabrir, avança para o **Ciclo Longo** para compensar os carros.
-    * **Sem Pedestre:** Se nenhum pedestre for detetado até aos 15 segundos, o sinal **não fecha**. Ele continua aberto monitorizando a rua. Se atingir o limite máximo de **60 segundos** sem ninguém aparecer, o sinal fecha por tempo padrão (15 segundos) e, ao reabrir, **mantém-se no Ciclo Curto**.
-* **Ciclo Longo (60 segundos de Compensação):** Ativado apenas após o sinal ter sido forçado a fechar por um pedestre. Mantém o sinal verde para os carros por **60 segundos obrigatórios**, garantindo que a avenida escoe o trânsito acumulado. Ao fim deste tempo, fecha no modo padrão por **15 segundos** e retorna ao Ciclo Curto.
+## Meu papel no projeto
 
----
+- Pesquisa e avaliação da abordagem de visão computacional utilizada
+- Implementação e testes da detecção com OpenCV
+- Definição das regras de decisão do sistema
+- Estruturação da lógica como máquina de estados
+- Integração entre Python e Arduino por comunicação serial
+- Testes e integração final do sistema
 
-## 🛠️ Tecnologias Utilizadas
+## Lógica de funcionamento
 
-* **Linguagens:** Python 3.13+ & C++ (Arduino IDE)
-* **Visão Computacional:** OpenCV Nativo (Algoritmo Haar Cascade `haarcascade_frontalface_default.xml`)
-* **Comunicação:** PySerial (Protocolo de comunicação serial a 9600 bps)
-* **Hardware:** Arduino Uno/Mega, 3 LEDs para o semáforo dos carros (Verde, Amarelo, Vermelho) e 2 LEDs para o semáforo dos pedestres (Verde, Vermelho).
+### Ciclo curto
 
----
+- O semáforo permanece aberto por pelo menos 15 segundos.
+- Após o período mínimo, uma presença detectada pode acionar a travessia.
+- A via é fechada para permitir a travessia e, depois, o sistema passa para o ciclo longo.
+- Se nenhuma presença for detectada, o ciclo pode permanecer aberto até o limite de 60 segundos.
 
-## 🔌 Esquema de Ligação do Hardware
+### Ciclo longo
 
-Conecte os LEDs nos pinos digitais do Arduino utilizando resistores adequados (ex: 220Ω):
+- É utilizado após uma travessia acionada durante o ciclo curto.
+- O semáforo permanece aberto por até 60 segundos para compensar o fluxo de veículos.
+- Ao final, retorna ao ciclo curto.
 
-| Componente | Pino Digital Arduino |
-| :--- | :--- |
-| 🔴 LED Vermelho (Carro) | `Pin 13` |
-| 🟡 LED Amarelo (Carro) | `Pin 12` |
-| 🟢 LED Verde (Carro) | `Pin 11` |
-| 🔴 LED Vermelho (Pedestre) | `Pin 10` |
-| 🟢 LED Verde (Pedestre) | `Pin 9` |
+A implementação atual utiliza variáveis de estado e controle de tempo para coordenar essas transições.
 
----
+## Tecnologias
 
-## 🚀 Como Executar o Projeto
+- **Python 3.13+**
+- **OpenCV** — detecção baseada em Haar Cascade
+- **PySerial** — comunicação serial
+- **C++ / Arduino IDE**
+- **Arduino Uno/Mega**
+- Webcam
 
-### 1. Configuração do Arduino
-1. Abra o arquivo `.ino` localizado na pasta do projeto utilizando a **Arduino IDE**.
-2. Certifique-se de selecionar a placa correta e a porta correspondente (ex: `COM4`).
-3. Faça o **Upload** do código para a placa.
-4. **Importante:** Feche a Arduino IDE após o upload para liberar a porta serial para o Python.
+> Observação: a implementação atual utiliza `haarcascade_frontalface_default.xml`. Portanto, a detecção realizada pelo código é baseada em **rostos**, e não em um modelo especializado de detecção de pedestres. O termo “presença” é utilizado no README para descrever o comportamento sem atribuir ao projeto uma capacidade que o código atual não implementa.
 
-### 2. Configuração do Ambiente Python
-Certifique-se de estar com o ambiente virtual (`venv`) ativo no seu terminal e instale as dependências necessárias:
+## Hardware
+
+| Componente | Pino Arduino |
+|---|---:|
+| LED vermelho — carros | 13 |
+| LED amarelo — carros | 12 |
+| LED verde — carros | 11 |
+| LED vermelho — pedestres | 10 |
+| LED verde — pedestres | 9 |
+
+Utilize resistores adequados para os LEDs.
+
+## Como executar
+
+### 1. Arduino
+
+1. Abra `semaforo.ino` na Arduino IDE.
+2. Selecione a placa e a porta serial corretas.
+3. Faça o upload do código.
+4. Feche a Arduino IDE para liberar a porta serial para o Python.
+
+### 2. Python
+
+Instale as dependências:
 
 ```bash
-# Ativar ambiente virtual (Windows PowerShell)
-.\venv\Scripts\Activate.ps1
-
-# Atualizar o gerenciador de pacotes
-python -m pip install --upgrade pip
-
-# Instalar as dependências compatíveis com Python 3.13+
 pip install opencv-python pyserial
+```
+
+No código, ajuste a porta serial caso `COM4` não corresponda ao Arduino conectado.
+
+Execute:
+
+```bash
+python main.py
+```
+
+Pressione **ESC** para encerrar a execução.
+
+## Arquivos principais
+
+- `main.py` — detecção, máquina de estados e comunicação serial
+- `semaforo.ino` — controle dos LEDs no Arduino
+- `haarcascade_frontalface_default.xml` — classificador Haar utilizado pelo OpenCV
+
+## Objetivo
+
+Projeto desenvolvido durante a formação em Análise e Desenvolvimento de Sistemas para praticar **Python, visão computacional, lógica de sistemas, comunicação entre software e hardware e integração de componentes**.
